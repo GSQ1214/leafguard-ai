@@ -426,24 +426,35 @@
           total++;
           const lum = 0.299*r + 0.587*g + 0.114*b;
           const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
-          if (lum < 90 && (maxC - minC) < 65) darkSpot++;
-          if (r > 65 && g > 35 && g < 170 && b < 120 && (r - b) > 15) brownSpot++;
-          if (r > 120 && g > 110 && b < 130 && (g - b) > 18) yellowLeaf++;
-          if (lum > 200 && (maxC - minC) < 40) whitePowdery++;
+          if (lum < 82 && (maxC - minC) < 55) darkSpot++;
+          if (r > 85 && g > 40 && g < 145 && b < 95 && (r - g) > 12 && (r - b) > 35) brownSpot++;
+          if (r > 130 && g > 125 && b < 115 && (g - b) > 25) yellowLeaf++;
+          if (lum > 205 && (maxC - minC) < 35) whitePowdery++;
         }
         const darkR = darkSpot / total;
         const brownR = brownSpot / total;
         const yellowR = yellowLeaf / total;
         const whiteR = whitePowdery / total;
 
-        let key = "healthy";
-        if (whiteR > 0.08) key = "powdery";
-        else if (darkR > 0.10 && brownR < 0.09) key = "spot";
-        else if (brownR >= 0.025 && (brownR + yellowR) > 0.06) key = "blight";
-        else if (brownR >= 0.025) key = "anthracnose";
-        else if (yellowR > 0.10) key = "rust";
+        const scores = {
+          healthy: 0.04,
+          powdery: whiteR * 5.2,
+          spot: darkR * 3.4 - brownR * 1.1,
+          blight: brownR * 3.8 + yellowR * 0.7 - darkR * 1.2,
+          anthracnose: brownR * 2.6 - yellowR * 0.5,
+          rust: yellowR * 2.1 - brownR * 0.6
+        };
 
-        return { key, text: `D:${(darkR*100).toFixed(1)}% B:${(brownR*100).toFixed(1)}% Y:${(yellowR*100).toFixed(1)}%` };
+        let key = "healthy", best = -1;
+        for (const [k, v] of Object.entries(scores)) {
+          if (v > best) { best = v; key = k; }
+        }
+        if (best < 0.08) key = "healthy";
+
+        return {
+          key,
+          text: `D:${(darkR*100).toFixed(1)}% B:${(brownR*100).toFixed(1)}% Y:${(yellowR*100).toFixed(1)}% W:${(whiteR*100).toFixed(1)}%`
+        };
       } catch {
         return { key: "blight", text: "canvas-err" };
       }
