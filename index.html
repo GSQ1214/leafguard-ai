@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeafGuard AI｜植物病蟲害智慧診斷系統</title>
+  <style>
+    :root {
+      --bg: #f4f7f2;
+      --surface: #ffffff;
+      --surface-alt: #ebf2e8;
+      --ink: #1a281e;
+      --muted: #526658;
+      --accent: #246a44;
+      --accent-hover: #1b5234;
+      --warn: #c77700;
+      --warn-bg: #fff4e0;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --ok: #1d6f42;
+      --ok-bg: #e7f6ec;
+      --border: #d8e2d6;
+      --shadow: 0 10px 30px rgba(26, 40, 30, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #143624;
+      color: #f4f7f2;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #3c9d68;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #43b576, #246a44);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.02em; }
+    .brand p { font-size: 0.8rem; color: #b7d6c3; }
+
+    .status-pill {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #d9efe1;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    main {
+      max-width: 1220px;
+      margin: 28px auto;
+      padding: 0 20px 48px;
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .dropzone {
+      border: 2px dashed #9cb8a5;
+      background: var(--surface-alt);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: #e1ede0;
+    }
+
+    .dropzone input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .preview-box {
+      margin-top: 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f9fbf8;
+      display: none;
+    }
+
+    .preview-box img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sample-row {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sample-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { background: #9db4a6; cursor: not-allowed; }
+
+    .btn-chip {
+      background: #eef4ec;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+    }
+
+    .btn-chip:hover {
+      background: #dfebdd;
+      border-color: #8eb099;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: #f8faf7;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .kpi .label { font-size: 0.76rem; color: var(--muted); }
+    .kpi .value { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .bar-list { margin: 14px 0 18px; display: flex; flex-direction: column; gap: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; }
+    .bar-track { height: 10px; background: #e6ede4; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.4s ease; }
+
+    .advice-box {
+      background: #f3f8f4;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+    }
+
+    .advice-box h4 { font-size: 0.92rem; margin-bottom: 8px; }
+    .advice-box ul { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .full-span { grid-column: 1 / -1; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 10px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #f8faf7;
+    }
+
+    .table-tools {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, input[type="search"] {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.82rem;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">LG</div>
+      <div>
+        <h1>LeafGuard AI｜植物病蟲害智慧診斷系統</h1>
+        <p>影像分類原型介面・防治知識庫・診斷紀錄追蹤</p>
+      </div>
+    </div>
+    <div class="status-pill">模型狀態：前端模擬展示版（可串接 Python 後端）</div>
+  </header>
+
+  <main>
+    <!-- 左欄：上傳與預覽 -->
+    <section class="card">
+      <div class="card-title">1. 上傳植物葉片影像</div>
+      <div class="card-sub">支援 JPG / PNG 圖片拖曳上傳，或直接點選下方範例情境快速展示。</div>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="image/*" />
+        <div style="font-size: 1.6rem; margin-bottom: 6px;">🌿</div>
+        <div style="font-weight: 600;">拖曳葉片照片到這裡，或點擊選擇檔案</div>
+        <div style="font-size: 0.78rem; color: var(--muted); margin-top: 4px;">建議拍攝單片葉面、光線均勻且背景單純</div>
+      </div>
+
+      <div class="sample-row">
+        <span class="sample-label">快速展示範例：</span>
+        <button class="btn btn-chip" onclick="loadSample('healthy')">健康葉片</button>
+        <button class="btn btn-chip" onclick="loadSample('powdery')">白粉病</button>
+        <button class="btn btn-chip" onclick="loadSample('blight')">番茄晚疫病</button>
+        <button class="btn btn-chip" onclick="loadSample('rust')">葉鏽病</button>
+      </div>
+
+      <div class="preview-box" id="previewBox">
+        <img id="previewImg" alt="葉片預覽" />
+      </div>
+
+      <button class="btn btn-primary" id="analyzeBtn" disabled onclick="runDiagnosis()">開始 AI 辨識診斷</button>
+    </section>
+
+    <!-- 右欄：診斷結果 -->
+    <section class="card">
+      <div class="card-title">
+        <span>2. AI 診斷報告與防治建議</span>
+        <span id="severityBadge"></span>
+      </div>
+      <div class="card-sub">整合影像分類信心度 Top-3 與對應照護措施，協助使用者即時判斷風險。</div>
+
+      <div id="resultEmpty" class="empty-state">
+        尚未上傳或選擇影像。<br />請在左側上傳照片或點選「快速展示範例」，再按下「開始 AI 辨識診斷」。
+      </div>
+
+      <div id="resultContent" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">主要辨識結果</div>
+            <div class="value" id="kpiLabel">-</div>
+          </div>
+          <div class="kpi">
+            <div class="label">模型信心度</div>
+            <div class="value" id="kpiConf">-</div>
+          </div>
+          <div class="kpi">
+            <div class="label">推論耗時</div>
+            <div class="value" id="kpiTime">-</div>
+          </div>
+        </div>
+
+        <div style="font-size:0.86rem; font-weight:700;">Top-3 預測機率分佈</div>
+        <div class="bar-list" id="barList"></div>
+
+        <div class="advice-box">
+          <h4>專家防治與照護建議</h4>
+          <ul id="adviceList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 下欄：歷史紀錄 -->
+    <section class="card full-span">
+      <div class="card-title">
+        <span>3. 診斷歷史紀錄（LocalStorage）</span>
+        <div class="table-tools">
+          <select id="filterSelect" onchange="renderHistory()">
+            <option value="all">全部狀態</option>
+            <option value="正常">正常</option>
+            <option value="注意">注意</option>
+            <option value="高風險">高風險</option>
+          </select>
+          <button class="btn btn-chip" onclick="clearHistory()">清除紀錄</button>
+        </div>
+      </div>
+      <div class="card-sub">自動保存近期檢測紀錄，便於追蹤同一盆栽或田區之病害變化。</div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>時間</th>
+            <th>影像來源</th>
+            <th>辨識結果</th>
+            <th>信心度</th>
+            <th>風險等級</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const DISEASE_DB = {
+      healthy: {
+        name: "健康葉片 (Healthy)",
+        severity: "正常",
+        badgeClass: "badge-ok",
+        scores: [
+          { label: "健康葉片 (Healthy)", pct: 94.2 },
+          { label: "輕微缺氮 (Nutrient Stress)", pct: 4.1 },
+          { label: "早期葉斑病 (Leaf Spot)", pct: 1.7 }
+        ],
+        advice: [
+          "葉面顏色均勻、無明顯病斑或粉狀菌絲，維持目前日照與通風即可。",
+          "澆水採「見乾見濕」原則，避免長時間積水造成爛根。",
+          "建議每 1～2 週定期拍照追蹤，建立植株健康基準。"
+        ]
+      },
+      powdery: {
+        name: "白粉病 (Powdery Mildew)",
+        severity: "注意",
+        badgeClass: "badge-warn",
+        scores: [
+          { label: "白粉病 (Powdery Mildew)", pct: 88.6 },
+          { label: "霜霉病 (Downy Mildew)", pct: 7.4 },
+          { label: "煤煙病 (Sooty Mold)", pct: 4.0 }
+        ],
+        advice: [
+          "立即將受感染植株移至通風良好處隔離，避免孢子隨氣流擴散。",
+          "剪除表面白粉嚴重的葉片並封袋丟棄，勿留在土表。",
+          "避免傍晚對葉面噴水，必要時使用小蘇打水稀釋液或對應殺菌劑噴灑葉背。"
+        ]
+      },
+      blight: {
+        name: "番茄晚疫病 (Late Blight)",
+        severity: "高風險",
+        badgeClass: "badge-danger",
+        scores: [
+          { label: "番茄晚疫病 (Late Blight)", pct: 91.5 },
+          { label: "早疫病 (Early Blight)", pct: 6.2 },
+          { label: "細菌性斑點病 (Bacterial Spot)", pct: 2.3 }
+        ],
+        advice: [
+          "晚疫病在高濕環境傳播極快，請立刻隔離病株並停止上方灑水灌溉。",
+          "徹底清除水浸狀褐斑病葉與落果，修剪過密枝條以降低濕度。",
+          "高風險情境建議盡速使用登記之銅劑或專用殺菌劑進行輪替防治。"
+        ]
+      },
+      rust: {
+        name: "葉鏽病 (Leaf Rust)",
+        severity: "注意",
+        badgeClass: "badge-warn",
+        scores: [
+          { label: "葉鏽病 (Leaf Rust)", pct: 85.9 },
+          { label: "褐色葉斑病 (Brown Spot)", pct: 9.8 },
+          { label: "健康葉片 (Healthy)", pct: 4.3 }
+        ],
+        advice: [
+          "檢查葉背是否出現橘褐色夏孢子堆，優先剪除發病老葉。",
+          "降低栽植密度並加強日照通風，避免葉面長期沾附露水。",
+          "施肥避免過量氮肥，可適度補充鉀肥以提升植株抗病力。"
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "leafguard_history_v1";
+    let currentSource = "";
+    let currentKey = null;
+
+    function makeSampleSvg(bg, leafColor, spotColor, title) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360">
+        <rect width="600" height="360" fill="${bg}"/>
+        <path d="M150 280 C180 90, 420 60, 460 110 C430 260, 260 310, 150 280 Z" fill="${leafColor}" stroke="#1c4028" stroke-width="4"/>
+        <path d="M165 270 Q300 185 450 115" stroke="#d9ebd9" stroke-width="4" fill="none"/>
+        ${spotColor ? `<circle cx="290" cy="185" r="22" fill="${spotColor}" opacity="0.82"/>
+        <circle cx="355" cy="155" r="16" fill="${spotColor}" opacity="0.78"/>
+        <circle cx="255" cy="220" r="13" fill="${spotColor}" opacity="0.7"/>
+        <circle cx="385" cy="195" r="11" fill="${spotColor}" opacity="0.72"/>` : ""}
+        <text x="20" y="340" font-family="sans-serif" font-size="18" fill="#1a281e" font-weight="bold">範例影像：${title}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function loadSample(key) {
+      currentKey = key;
+      const map = {
+        healthy: ["#e8f2e8", "#3a8f57", "", "健康葉片"],
+        powdery: ["#eef0eb", "#4c8a5e", "#f5f5f5", "白粉病徵狀"],
+        blight: ["#ebe5df", "#5f7d47", "#5c341d", "晚疫病徵狀"],
+        rust: ["#efeae1", "#57824a", "#c95b1e", "葉鏽病徵狀"]
+      };
+      const [bg, leaf, spot, label] = map[key];
+      currentSource = `範例_${label}.svg`;
+      document.getElementById("previewImg").src = makeSampleSvg(bg, leaf, spot, label);
+      document.getElementById("previewBox").style.display = "block";
+      document.getElementById("analyzeBtn").disabled = false;
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+
+    dropzone.addEventListener("dragover", e => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", e => {
+      if (e.target.files[0]) handleFile(e.target.files[0]);
+    });
+
+    function handleFile(file) {
+      currentSource = file.name;
+      currentKey = inferMockKeyFromName(file.name);
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById("previewImg").src = ev.target.result;
+        document.getElementById("previewBox").style.display = "block";
+        document.getElementById("analyzeBtn").disabled = false;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function inferMockKeyFromName(name) {
+      const low = name.toLowerCase();
+      if (low.includes("powdery") || low.includes("白粉")) return "powdery";
+      if (low.includes("blight") || low.includes("疫病")) return "blight";
+      if (low.includes("rust") || low.includes("鏽")) return "rust";
+      if (low.includes("healthy") || low.includes("健康")) return "healthy";
+      const keys = ["healthy", "powdery", "blight", "rust"];
+      return keys[name.length % keys.length];
+    }
+
+    function runDiagnosis() {
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "AI 辨識分析中...";
+
+      const latency = Math.floor(180 + Math.random() * 240);
+      setTimeout(() => {
+        const info = DISEASE_DB[currentKey || "healthy"];
+        document.getElementById("resultEmpty").style.display = "none";
+        document.getElementById("resultContent").style.display = "block";
+
+        document.getElementById("kpiLabel").textContent = info.name.split(" ")[0];
+        document.getElementById("kpiConf").textContent = info.scores[0].pct.toFixed(1) + "%";
+        document.getElementById("kpiTime").textContent = latency + " ms";
+
+        const badge = document.getElementById("severityBadge");
+        badge.className = "badge " + info.badgeClass;
+        badge.textContent = "風險：" + info.severity;
+
+        const barList = document.getElementById("barList");
+        barList.innerHTML = info.scores.map(s => `
+          <div>
+            <div class="bar-head"><span>${s.label}</span><strong>${s.pct.toFixed(1)}%</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${s.pct}%"></div></div>
+          </div>
+        `).join("");
+
+        document.getElementById("adviceList").innerHTML =
+          info.advice.map(a => `<li>${a}</li>`).join("");
+
+        saveHistory({
+          time: new Date().toLocaleString("zh-TW", { hour12: false }),
+          source: currentSource,
+          label: info.name,
+          conf: info.scores[0].pct.toFixed(1) + "%",
+          severity: info.severity,
+          badgeClass: info.badgeClass
+        });
+
+        btn.disabled = false;
+        btn.textContent = "開始 AI 辨識診斷";
+      }, latency);
+    }
+
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveHistory(item) {
+      const list = getHistory();
+      list.unshift(item);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 15)));
+      renderHistory();
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const filter = document.getElementById("filterSelect").value;
+      const list = getHistory().filter(r => filter === "all" || r.severity === filter);
+      const tbody = document.getElementById("historyBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">尚無符合條件的診斷紀錄</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(r => `
+        <tr>
+          <td>${r.time}</td>
+          <td>${r.source}</td>
+          <td>${r.label}</td>
+          <td><strong>${r.conf}</strong></td>
+          <td><span class="badge ${r.badgeClass}">${r.severity}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>
