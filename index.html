@@ -271,7 +271,7 @@
     };
     const HISTORY_KEY = "leafguard_history_v2", CHECK_KEY = "leafguard_checklist_v1", SETTINGS_KEY = "leafguard_settings_v1";
     let currentSource = "", currentKey = null, currentFile = null, atlasSeverity = "all", atlasKind = "all";
-    let settings = (() => { try { return Object.assign({ mode: "demo", apiUrl: "http://localhost:8000/predict", threshold: 80, fallback: true }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch { return { mode: "demo", apiUrl: "http://localhost:8000/predict", threshold: 80, fallback: true }; } })();
+    let settings = (() => { try { return Object.assign({ mode: "api", apiUrl: "http://localhost:8000/predict", threshold: 80, fallback: true }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch { return { mode: "demo", apiUrl: "http://localhost:8000/predict", threshold: 80, fallback: true }; } })();
     function applySettingsUI() {
       apiModeSelect.value = settings.mode; apiUrlInput.value = settings.apiUrl; thresholdSelect.value = String(settings.threshold); fallbackCheck.checked = settings.fallback;
       modeBanner.textContent = settings.mode === "api" ? `模式：API 連線（${settings.apiUrl}）` : "模式：前端展示版（含自動降級備援）";
@@ -461,35 +461,95 @@
     }
 
     async function runDiagnosis() {
-      analyzeBtn.disabled = true; analyzeBtn.textContent = "AI 辨識分析中...";
-      let detectedKey = currentKey, featText = "";
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "AI 辨識分析中...";
+      const zone = (zoneInput.value || "未標記").trim();
+      const stage = stageInput.value;
+      const latencyStart = performance.now();
+
+      let apiData = null;
+      let mode = "色彩啟發式";
+      let featText = "";
+      let detectedKey = currentKey;
+
+      if (settings.mode === "api" && currentFile) {
+        try {
+          const fd = new FormData();
+          fd.append("file", currentFile);
+          const res = await fetch(settings.apiUrl, { method: "POST", body: fd });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          apiData = await res.json();
+          if (apiData && apiData.key && DISEASE_DB[apiData.key]) {
+            detectedKey = apiData.key;
+          }
+          mode = "FastAPI";
+        } catch (err) {
+          if (!settings.fallback) {
+            resultEmpty.style.display = "none";
+            resultContent.style.display = "block";
+            resultMeta.textContent = "區位：" + zone + " / 階段：" + stage + " / 檔案：" + currentSource + (rawLabel ? " / 模型：" + rawLabel : "") + (featText ? " / " + featText : "");
+            analyzeBtn.disabled = false;
+            analyzeBtn.textContent = "開始 AI 辨識診斷";
+            return;
+          }
+          mode = "降級展示(" + (err && err.message ? err.message : "err") + ")";
+        }
+      }
+
       if (!detectedKey && currentFile && previewImg.complete) {
         const feat = analyzeImageFeatures(previewImg);
         detectedKey = feat.key;
         featText = feat.text;
       }
-      let info = DISEASE_DB[detectedKey || "healthy"], mode = currentFile ? "色彩啟發式" : "前端展示";
-      if (settings.mode === "api" && currentFile) {
-        try {
-          const fd = new FormData(); fd.append("file", currentFile);
-          const res = await fetch(settings.apiUrl, { method: "POST", body: fd });
-          if (!res.ok) throw new Error(); const data = await res.json();
-          if (data.key && DISEASE_DB[data.key]) info = DISEASE_DB[data.key]; mode = "FastAPI";
-        } catch { if (!settings.fallback) { analyzeBtn.disabled = false; analyzeBtn.textContent = "開始 AI 辨識診斷"; return; } mode = "降級展示"; }
-      }
-      const latency = Math.round(180 + Math.random() * 160), zone = (zoneInput.value || "未標記").trim(), stage = stageInput.value, topPct = info.scores[0].pct;
-      resultEmpty.style.display = "none"; resultContent.style.display = "block";
-      resultMeta.textContent = `區位：${zone}｜階段：${stage}｜檔案：${currentSource}` + (featText ? `｜${featText}` : "");
-      kpiLabel.textContent = info.name.split(" ")[0]; kpiConf.textContent = topPct.toFixed(1) + "%"; kpiTime.textContent = latency + " ms"; kpiSource.textContent = mode;
-      severityBadge.className = "badge " + info.badgeClass; severityBadge.textContent = "風險：" + info.severity;
+
+      const info = DISEASE_DB[detectedKey || "healthy"] || DISEASE_DB.healthy;
+      const scores = (apiData && Array.isArray(apiData.scores) && apiData.scores.length)
+        ? apiData.scores
+        : info.scores;
+      const rawLabel = (apiData && apiData.raw_label) ? String(apiData.raw_label) : "";
+      const displayLabel = rawLabel || info.name.split(" ")[0];
+      const topPct = Number(scores[0] && scores[0].pct) || 0;
+      const latency = Math.max(1, Math.round(performance.now() - latencyStart + 160));
+
+      resultEmpty.style.display = "none";
+      resultContent.style.display = "block";
+      resultMeta.textContent = "區位：" + zone + " / 階段：" + stage + " / 檔案：" + currentSource + (rawLabel ? " / 模型：" + rawLabel : "") + (featText ? " / " + featText : "");
+
+      kpiLabel.textContent = displayLabel;
+      kpiConf.textContent = topPct.toFixed(1) + "%";
+      kpiTime.textContent = latency + " ms";
+      kpiSource.textContent = mode;
+
+      severityBadge.className = "badge " + info.badgeClass;
+      severityBadge.textContent = "風險：" + info.severity;
+
       qualityAlert.style.display = topPct < settings.threshold ? "block" : "none";
-      qualityAlert.textContent = `信心度 ${topPct.toFixed(1)}% 低於門檻 ${settings.threshold}%，建議補拍葉背。`;
-      barList.innerHTML = info.scores.map(s => `<div><div class="bar-head"><span>${s.label}</span><strong>${s.pct.toFixed(1)}%</strong></div><div class="bar-track"><div class="bar-fill" style="width:${s.pct}%;"></div></div></div>`).join("");
-      adviceList.innerHTML = info.advice.map(a => `<li>${a}</li>`).join("");
+      qualityAlert.textContent = "信心度 " + topPct.toFixed(1) + "% 低於門橛 " + settings.threshold + "%，建議補拍葉背。";
+
+      barList.innerHTML = scores.map(function(s) {
+        const pct = Number(s.pct) || 0;
+        return '<div><div class="bar-head"><span>' + s.label + '</span><strong>' + pct.toFixed(1) + '%</strong></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div></div>';
+      }).join("");
+
+      adviceList.innerHTML = info.advice.map(function(a) { return "<li>" + a + "</li>"; }).join("");
       renderChecklist(info.key, info.checklist);
-      saveHistory({ time: new Date().toLocaleString("zh-TW", { hour12: false }), zone: `${zone} / ${stage}`, source: currentSource, label: info.name, confNum: topPct, conf: topPct.toFixed(1) + "%", ms: latency, severity: info.severity, badgeClass: info.badgeClass });
-      analyzeBtn.disabled = false; analyzeBtn.textContent = "開始 AI 辨識診斷";
+
+      saveHistory({
+        time: new Date().toLocaleString("zh-TW", { hour12: false }),
+        zone: zone + " / " + stage,
+        source: currentSource,
+        label: rawLabel ? (info.name.split(" ")[0] + " (" + rawLabel + ")") : info.name,
+        confNum: topPct,
+        conf: topPct.toFixed(1) + "%",
+        ms: latency,
+        severity: info.severity,
+        badgeClass: info.badgeClass
+      });
+
+      analyzeBtn.disabled = false;
+      analyzeBtn.textContent = "開始 AI 辨識診斷";
     }
+
     function renderChecklist(key, items) {
       let saved = {}; try { saved = JSON.parse(localStorage.getItem(CHECK_KEY) || "{}"); } catch {}
       const set = new Set(saved[key] || []);
