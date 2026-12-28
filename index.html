@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
@@ -37,10 +37,12 @@
     header {
       background: #143624;
       color: #f4f7f2;
-      padding: 18px 28px;
+      padding: 16px 28px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 14px;
       border-bottom: 3px solid #3c9d68;
     }
 
@@ -57,33 +59,56 @@
       background: linear-gradient(135deg, #43b576, #246a44);
       display: grid;
       place-items: center;
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 700;
     }
 
-    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.02em; }
-    .brand p { font-size: 0.8rem; color: #b7d6c3; }
+    .brand h1 { font-size: 1.12rem; font-weight: 700; letter-spacing: 0.02em; }
+    .brand p { font-size: 0.78rem; color: #b7d6c3; }
 
-    .status-pill {
-      font-size: 0.78rem;
-      background: rgba(255, 255, 255, 0.12);
-      padding: 6px 12px;
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e4f2e9;
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      color: #d9efe1;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .tab-btn.active {
+      background: #43b576;
+      color: #0e2418;
+      border-color: #43b576;
     }
 
     main {
       max-width: 1220px;
-      margin: 28px auto;
-      padding: 0 20px 48px;
+      margin: 26px auto;
+      padding: 0 20px 52px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
       display: grid;
       grid-template-columns: 1.05fr 1.25fr;
       gap: 24px;
     }
 
     @media (max-width: 920px) {
-      main { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
     }
 
     .card {
@@ -95,12 +120,14 @@
     }
 
     .card-title {
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 700;
       margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .card-sub {
@@ -113,7 +140,7 @@
       border: 2px dashed #9cb8a5;
       background: var(--surface-alt);
       border-radius: 14px;
-      padding: 24px;
+      padding: 22px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -144,7 +171,7 @@
 
     .preview-box img {
       width: 100%;
-      max-height: 290px;
+      max-height: 280px;
       object-fit: cover;
       display: block;
     }
@@ -157,20 +184,16 @@
       align-items: center;
     }
 
-    .sample-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-right: 4px;
-    }
+    .sample-label { font-size: 0.8rem; color: var(--muted); }
 
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
+      padding: 9px 15px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.18s ease;
+      transition: 0.16s ease;
       font-family: inherit;
     }
 
@@ -190,14 +213,15 @@
       background: #eef4ec;
       color: var(--ink);
       border: 1px solid var(--border);
-      padding: 6px 11px;
+      padding: 6px 12px;
       font-size: 0.8rem;
       border-radius: 999px;
     }
 
-    .btn-chip:hover {
-      background: #dfebdd;
-      border-color: #8eb099;
+    .btn-chip:hover, .btn-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
     }
 
     .kpi-grid {
@@ -215,7 +239,7 @@
     }
 
     .kpi .label { font-size: 0.76rem; color: var(--muted); }
-    .kpi .value { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+    .kpi .value { font-size: 1.12rem; font-weight: 700; margin-top: 2px; }
 
     .badge {
       display: inline-block;
@@ -251,7 +275,125 @@
       font-size: 0.92rem;
     }
 
-    .full-span { grid-column: 1 / -1; }
+    /* 圖鑑專區 */
+    .atlas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .atlas-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .search-input {
+      min-width: 240px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+
+    .atlas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .disease-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fbfdfb;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .disease-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(26, 40, 30, 0.08);
+    }
+
+    .disease-card img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      background: #e8f0ea;
+    }
+
+    .disease-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .meta-line {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .disease-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* 彈窗詳情 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 28, 19, 0.55);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 620px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .detail-box {
+      background: #f5f9f6;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
 
     table {
       width: 100%;
@@ -272,18 +414,13 @@
       background: #f8faf7;
     }
 
-    .table-tools {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    select, input[type="search"] {
-      padding: 6px 10px;
+    .table-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    select {
+      padding: 7px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       background: #fff;
     }
   </style>
@@ -294,169 +431,293 @@
       <div class="brand-icon">LG</div>
       <div>
         <h1>LeafGuard AI｜植物病蟲害智慧診斷系統</h1>
-        <p>影像分類原型介面・防治知識庫・診斷紀錄追蹤</p>
+        <p>影像診斷工作台・病害圖鑑知識庫・歷史紀錄追蹤</p>
       </div>
     </div>
-    <div class="status-pill">模型狀態：前端模擬展示版（可串接 Python 後端）</div>
+    <nav class="nav-tabs" aria-label="主分頁">
+      <button class="tab-btn active" data-tab="workbench" onclick="switchTab('workbench')">診斷工作台</button>
+      <button class="tab-btn" data-tab="atlas" onclick="switchTab('atlas')">病害圖鑑與知識庫</button>
+      <button class="tab-btn" data-tab="history" onclick="switchTab('history')">診斷紀錄</button>
+    </nav>
   </header>
 
   <main>
-    <!-- 左欄：上傳與預覽 -->
-    <section class="card">
-      <div class="card-title">1. 上傳植物葉片影像</div>
-      <div class="card-sub">支援 JPG / PNG 圖片拖曳上傳，或直接點選下方範例情境快速展示。</div>
+    <!-- 分頁 1：診斷工作台 -->
+    <section class="tab-panel active" id="panel-workbench">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">1. 上傳植物葉片影像</div>
+          <div class="card-sub">支援 JPG / PNG 圖片拖曳上傳，或直接點選下方範例情境快速展示。</div>
 
-      <div class="dropzone" id="dropzone">
-        <input type="file" id="fileInput" accept="image/*" />
-        <div style="font-size: 1.6rem; margin-bottom: 6px;">🌿</div>
-        <div style="font-weight: 600;">拖曳葉片照片到這裡，或點擊選擇檔案</div>
-        <div style="font-size: 0.78rem; color: var(--muted); margin-top: 4px;">建議拍攝單片葉面、光線均勻且背景單純</div>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept="image/*" />
+            <div style="font-size: 1.5rem; margin-bottom: 6px;">🌿</div>
+            <div style="font-weight: 600;">拖曳葉片照片到這裡，或點擊選擇檔案</div>
+            <div style="font-size: 0.78rem; color: var(--muted); margin-top: 4px;">建議拍攝單片葉面、光線均勻且背景單純</div>
+          </div>
+
+          <div class="sample-row">
+            <span class="sample-label">快速展示範例：</span>
+            <button class="btn btn-chip" onclick="loadSample('healthy')">健康葉片</button>
+            <button class="btn btn-chip" onclick="loadSample('powdery')">白粉病</button>
+            <button class="btn btn-chip" onclick="loadSample('blight')">番茄晚疫病</button>
+            <button class="btn btn-chip" onclick="loadSample('rust')">葉鏽病</button>
+            <button class="btn btn-chip" onclick="loadSample('spot')">細菌性斑點病</button>
+            <button class="btn btn-chip" onclick="loadSample('aphid')">蚜蟲危害</button>
+          </div>
+
+          <div class="preview-box" id="previewBox">
+            <img id="previewImg" alt="葉片預覽" />
+          </div>
+
+          <button class="btn btn-primary" id="analyzeBtn" disabled onclick="runDiagnosis()">開始 AI 辨識診斷</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>2. AI 診斷報告與防治建議</span>
+            <span id="severityBadge"></span>
+          </div>
+          <div class="card-sub">整合影像分類信心度 Top-3 與對應照護措施，協助使用者即時判斷風險。</div>
+
+          <div id="resultEmpty" class="empty-state">
+            尚未上傳或選擇影像。<br />請在左側上傳照片或點選「快速展示範例」，再按下「開始 AI 辨識診斷」。
+          </div>
+
+          <div id="resultContent" style="display:none;">
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div class="label">主要辨識結果</div>
+                <div class="value" id="kpiLabel">-</div>
+              </div>
+              <div class="kpi">
+                <div class="label">模型信心度</div>
+                <div class="value" id="kpiConf">-</div>
+              </div>
+              <div class="kpi">
+                <div class="label">推論耗時</div>
+                <div class="value" id="kpiTime">-</div>
+              </div>
+            </div>
+
+            <div style="font-size:0.86rem; font-weight:700;">Top-3 預測機率分佈</div>
+            <div class="bar-list" id="barList"></div>
+
+            <div class="advice-box">
+              <h4>專家防治與照護建議</h4>
+              <ul id="adviceList"></ul>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <div class="sample-row">
-        <span class="sample-label">快速展示範例：</span>
-        <button class="btn btn-chip" onclick="loadSample('healthy')">健康葉片</button>
-        <button class="btn btn-chip" onclick="loadSample('powdery')">白粉病</button>
-        <button class="btn btn-chip" onclick="loadSample('blight')">番茄晚疫病</button>
-        <button class="btn btn-chip" onclick="loadSample('rust')">葉鏽病</button>
-      </div>
-
-      <div class="preview-box" id="previewBox">
-        <img id="previewImg" alt="葉片預覽" />
-      </div>
-
-      <button class="btn btn-primary" id="analyzeBtn" disabled onclick="runDiagnosis()">開始 AI 辨識診斷</button>
     </section>
 
-    <!-- 右欄：診斷結果 -->
-    <section class="card">
-      <div class="card-title">
-        <span>2. AI 診斷報告與防治建議</span>
-        <span id="severityBadge"></span>
-      </div>
-      <div class="card-sub">整合影像分類信心度 Top-3 與對應照護措施，協助使用者即時判斷風險。</div>
+    <!-- 分頁 2：病害圖鑑與知識庫 -->
+    <section class="tab-panel" id="panel-atlas">
+      <div class="card">
+        <div class="card-title">
+          <span>植物病蟲害圖鑑與防治知識庫</span>
+          <span style="font-size:0.82rem; color:var(--muted);" id="atlasCount">共 6 項條目</span>
+        </div>
+        <div class="card-sub">依風險等級或關鍵字快速查詢病徵、好發環境與防治步驟；也可直接把範例載入診斷工作台示範。</div>
 
-      <div id="resultEmpty" class="empty-state">
-        尚未上傳或選擇影像。<br />請在左側上傳照片或點選「快速展示範例」，再按下「開始 AI 辨識診斷」。
-      </div>
-
-      <div id="resultContent" style="display:none;">
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="label">主要辨識結果</div>
-            <div class="value" id="kpiLabel">-</div>
+        <div class="atlas-toolbar">
+          <div class="atlas-filters" id="atlasFilters">
+            <button class="btn btn-chip active" data-sev="all" onclick="setAtlasFilter('all')">全部</button>
+            <button class="btn btn-chip" data-sev="正常" onclick="setAtlasFilter('正常')">正常</button>
+            <button class="btn btn-chip" data-sev="注意" onclick="setAtlasFilter('注意')">注意</button>
+            <button class="btn btn-chip" data-sev="高風險" onclick="setAtlasFilter('高風險')">高風險</button>
           </div>
-          <div class="kpi">
-            <div class="label">模型信心度</div>
-            <div class="value" id="kpiConf">-</div>
-          </div>
-          <div class="kpi">
-            <div class="label">推論耗時</div>
-            <div class="value" id="kpiTime">-</div>
-          </div>
+          <input type="search" class="search-input" id="atlasSearch" placeholder="搜尋病害名稱、病原或症狀..." oninput="renderAtlas()" />
         </div>
 
-        <div style="font-size:0.86rem; font-weight:700;">Top-3 預測機率分佈</div>
-        <div class="bar-list" id="barList"></div>
-
-        <div class="advice-box">
-          <h4>專家防治與照護建議</h4>
-          <ul id="adviceList"></ul>
-        </div>
+        <div class="atlas-grid" id="atlasGrid"></div>
       </div>
     </section>
 
-    <!-- 下欄：歷史紀錄 -->
-    <section class="card full-span">
-      <div class="card-title">
-        <span>3. 診斷歷史紀錄（LocalStorage）</span>
-        <div class="table-tools">
-          <select id="filterSelect" onchange="renderHistory()">
-            <option value="all">全部狀態</option>
-            <option value="正常">正常</option>
-            <option value="注意">注意</option>
-            <option value="高風險">高風險</option>
-          </select>
-          <button class="btn btn-chip" onclick="clearHistory()">清除紀錄</button>
+    <!-- 分頁 3：診斷紀錄 -->
+    <section class="tab-panel" id="panel-history">
+      <div class="card">
+        <div class="card-title">
+          <span>診斷歷史紀錄（LocalStorage）</span>
+          <div class="table-tools">
+            <select id="filterSelect" onchange="renderHistory()">
+              <option value="all">全部狀態</option>
+              <option value="正常">正常</option>
+              <option value="注意">注意</option>
+              <option value="高風險">高風險</option>
+            </select>
+            <button class="btn btn-chip" onclick="clearHistory()">清除紀錄</button>
+          </div>
         </div>
-      </div>
-      <div class="card-sub">自動保存近期檢測紀錄，便於追蹤同一盆栽或田區之病害變化。</div>
+        <div class="card-sub">自動保存近期檢測紀錄，便於追蹤同一盆栽或田區之病害變化。</div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>時間</th>
-            <th>影像來源</th>
-            <th>辨識結果</th>
-            <th>信心度</th>
-            <th>風險等級</th>
-          </tr>
-        </thead>
-        <tbody id="historyBody"></tbody>
-      </table>
+        <table>
+          <thead>
+            <tr>
+              <th>時間</th>
+              <th>影像來源</th>
+              <th>辨識結果</th>
+              <th>信心度</th>
+              <th>風險等級</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
     </section>
   </main>
+
+  <!-- 圖鑑詳情 Modal -->
+  <div class="modal-backdrop" id="detailModal" onclick="closeModal(event)">
+    <div class="modal-card">
+      <div class="card-title">
+        <span id="modalTitle">病害詳情</span>
+        <span id="modalBadge"></span>
+      </div>
+      <div class="card-sub" id="modalSub"></div>
+      <img id="modalImg" alt="病害示意圖" />
+      <div class="detail-grid">
+        <div class="detail-box"><strong>病原／類別</strong><div id="modalPathogen" style="margin-top:4px;"></div></div>
+        <div class="detail-box"><strong>好發溫濕度</strong><div id="modalEnv" style="margin-top:4px;"></div></div>
+      </div>
+      <div class="advice-box" style="margin-bottom:16px;">
+        <h4>病徵描述與防治步驟</h4>
+        <ul id="modalAdvice"></ul>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-chip" onclick="closeModal()">關閉</button>
+        <button class="btn" style="background:var(--accent);color:#fff;" id="modalLoadBtn">載入至工作台示範</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const DISEASE_DB = {
       healthy: {
+        key: "healthy",
         name: "健康葉片 (Healthy)",
+        category: "正常狀態",
+        pathogen: "無明顯病原危害",
+        env: "日照充足、通風良好、介質微濕",
         severity: "正常",
         badgeClass: "badge-ok",
+        palette: ["#e8f2e8", "#3a8f57", "", "健康葉片"],
+        summary: "葉面翠綠均勻、葉脈清晰，無褪色斑點或蟲體附著。",
         scores: [
           { label: "健康葉片 (Healthy)", pct: 94.2 },
           { label: "輕微缺氮 (Nutrient Stress)", pct: 4.1 },
           { label: "早期葉斑病 (Leaf Spot)", pct: 1.7 }
         ],
         advice: [
-          "葉面顏色均勻、無明顯病斑或粉狀菌絲，維持目前日照與通風即可。",
-          "澆水採「見乾見濕」原則，避免長時間積水造成爛根。",
-          "建議每 1～2 週定期拍照追蹤，建立植株健康基準。"
+          "維持正常日照與通風，避免盆底長期積水。",
+          "澆水採「見乾見濕」原則，定期觀察新葉展開狀況。",
+          "建議每 1～2 週拍照建檔，作為後續病害比對基準。"
         ]
       },
       powdery: {
+        key: "powdery",
         name: "白粉病 (Powdery Mildew)",
+        category: "真菌性病害",
+        pathogen: "白粉菌目真菌（如 Erysiphe spp.）",
+        env: "20～28°C、相對濕度 50～80%、通風不良",
         severity: "注意",
         badgeClass: "badge-warn",
+        palette: ["#eef0eb", "#4c8a5e", "#f5f5f5", "白粉病徵狀"],
+        summary: "葉面或嫩梢出現白色粉狀菌絲斑塊，後期可能黃化捲曲。",
         scores: [
           { label: "白粉病 (Powdery Mildew)", pct: 88.6 },
           { label: "霜霉病 (Downy Mildew)", pct: 7.4 },
           { label: "煤煙病 (Sooty Mold)", pct: 4.0 }
         ],
         advice: [
-          "立即將受感染植株移至通風良好處隔離，避免孢子隨氣流擴散。",
-          "剪除表面白粉嚴重的葉片並封袋丟棄，勿留在土表。",
-          "避免傍晚對葉面噴水，必要時使用小蘇打水稀釋液或對應殺菌劑噴灑葉背。"
+          "立即將受感染植株移至通風良好處隔離，減少孢子擴散。",
+          "剪除嚴重發病葉片並密封丟棄，勿直接堆肥於盆面。",
+          "避免傍晚噴水於葉面，必要時搭配合規防治資材輪替施用。"
         ]
       },
       blight: {
+        key: "blight",
         name: "番茄晚疫病 (Late Blight)",
+        category: "卵菌綱病害",
+        pathogen: "致病疫黴（Phytophthora infestans）",
+        env: "18～24°C、高濕度（>85%）或連續降雨",
         severity: "高風險",
         badgeClass: "badge-danger",
+        palette: ["#ebe5df", "#5f7d47", "#5c341d", "晚疫病徵狀"],
+        summary: "葉緣出現水浸狀暗褐斑塊，潮濕時葉背可見白黴邊緣，擴散極快。",
         scores: [
           { label: "番茄晚疫病 (Late Blight)", pct: 91.5 },
           { label: "早疫病 (Early Blight)", pct: 6.2 },
           { label: "細菌性斑點病 (Bacterial Spot)", pct: 2.3 }
         ],
         advice: [
-          "晚疫病在高濕環境傳播極快，請立刻隔離病株並停止上方灑水灌溉。",
-          "徹底清除水浸狀褐斑病葉與落果，修剪過密枝條以降低濕度。",
-          "高風險情境建議盡速使用登記之銅劑或專用殺菌劑進行輪替防治。"
+          "高風險警報：立刻隔離病株並停止上方灑水灌溉。",
+          "清除病葉、病果與落葉，修剪過密枝條以降低冠層濕度。",
+          "盡速使用登記之保護性或系統性殺菌劑防治，並留意安全採收期。"
         ]
       },
       rust: {
+        key: "rust",
         name: "葉鏽病 (Leaf Rust)",
+        category: "真菌性病害",
+        pathogen: "鏽菌目真菌（Puccinia spp.）",
+        env: "20～26°C、露水停留時間長",
         severity: "注意",
         badgeClass: "badge-warn",
+        palette: ["#efeae1", "#57824a", "#c95b1e", "葉鏽病徵狀"],
+        summary: "葉片正反面出現橘褐色或鐵鏽色小膿疱，抖動時可散出粉末。",
         scores: [
           { label: "葉鏽病 (Leaf Rust)", pct: 85.9 },
           { label: "褐色葉斑病 (Brown Spot)", pct: 9.8 },
           { label: "健康葉片 (Healthy)", pct: 4.3 }
         ],
         advice: [
-          "檢查葉背是否出現橘褐色夏孢子堆，優先剪除發病老葉。",
-          "降低栽植密度並加強日照通風，避免葉面長期沾附露水。",
-          "施肥避免過量氮肥，可適度補充鉀肥以提升植株抗病力。"
+          "優先摘除老葉與出現夏孢子堆的病葉，減少二次感染源。",
+          "拉大株距、加強日照與空氣流通，縮短葉面結露時間。",
+          "避免過量氮肥，適度補充鉀肥強化植株細胞壁。"
+        ]
+      },
+      spot: {
+        key: "spot",
+        name: "細菌性斑點病 (Bacterial Spot)",
+        category: "細菌性病害",
+        pathogen: "黃單胞菌屬（Xanthomonas spp.）",
+        env: "24～30°C、風雨或飛濺水滴傳播",
+        severity: "高風險",
+        badgeClass: "badge-danger",
+        palette: ["#e7ece6", "#4b7c54", "#2b241d", "細菌性斑點"],
+        summary: "葉片產生深色水浸狀小點，外圍常伴隨黃暈，嚴重時穿孔落葉。",
+        scores: [
+          { label: "細菌性斑點病 (Bacterial Spot)", pct: 87.8 },
+          { label: "番茄晚疫病 (Late Blight)", pct: 8.1 },
+          { label: "葉鏽病 (Leaf Rust)", pct: 4.1 }
+        ],
+        advice: [
+          "改採滴灌或基部澆水，避免水滴飛濺帶動細菌擴散。",
+          "修剪工具使用前後以酒精或稀釋漂白水消毒。",
+          "淘汰重病植株並輪作非茄科作物，降低土壤殘存菌量。"
+        ]
+      },
+      aphid: {
+        key: "aphid",
+        name: "蚜蟲危害 (Aphid Infestation)",
+        category: "蟲害",
+        pathogen: "蚜蟲科害蟲（Aphidoidea）",
+        env: "18～25°C、新梢嫩芽期最易聚集",
+        severity: "注意",
+        badgeClass: "badge-warn",
+        palette: ["#eaf1e8", "#558b5b", "#8fb846", "蚜蟲危害徵狀"],
+        summary: "嫩芽與葉背群聚刺吸式害蟲，常伴隨蜜露與煤煙病誘發。",
+        scores: [
+          { label: "蚜蟲危害 (Aphid Infestation)", pct: 90.4 },
+          { label: "白粉病 (Powdery Mildew)", pct: 5.5 },
+          { label: "健康葉片 (Healthy)", pct: 4.1 }
+        ],
+        advice: [
+          "先以強水流沖洗或人工移除嫩梢蟲體，並設置黃色黏蟲紙監測。",
+          "可搭配苦楝油、脂肪酸鉀皂或天敵（如瓢蟲、草蛉）綜合管理。",
+          "控制氮肥施用量，避免徒長嫩葉持續吸引害蟲。"
         ]
       }
     };
@@ -464,6 +725,16 @@
     const STORAGE_KEY = "leafguard_history_v1";
     let currentSource = "";
     let currentKey = null;
+    let atlasSeverity = "all";
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === "panel-" + tabName);
+      });
+    }
 
     function makeSampleSvg(bg, leafColor, spotColor, title) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360">
@@ -480,18 +751,15 @@
     }
 
     function loadSample(key) {
+      const item = DISEASE_DB[key];
+      if (!item) return;
       currentKey = key;
-      const map = {
-        healthy: ["#e8f2e8", "#3a8f57", "", "健康葉片"],
-        powdery: ["#eef0eb", "#4c8a5e", "#f5f5f5", "白粉病徵狀"],
-        blight: ["#ebe5df", "#5f7d47", "#5c341d", "晚疫病徵狀"],
-        rust: ["#efeae1", "#57824a", "#c95b1e", "葉鏽病徵狀"]
-      };
-      const [bg, leaf, spot, label] = map[key];
+      const [bg, leaf, spot, label] = item.palette;
       currentSource = `範例_${label}.svg`;
       document.getElementById("previewImg").src = makeSampleSvg(bg, leaf, spot, label);
       document.getElementById("previewBox").style.display = "block";
       document.getElementById("analyzeBtn").disabled = false;
+      switchTab("workbench");
     }
 
     const dropzone = document.getElementById("dropzone");
@@ -528,8 +796,10 @@
       if (low.includes("powdery") || low.includes("白粉")) return "powdery";
       if (low.includes("blight") || low.includes("疫病")) return "blight";
       if (low.includes("rust") || low.includes("鏽")) return "rust";
+      if (low.includes("spot") || low.includes("斑點")) return "spot";
+      if (low.includes("aphid") || low.includes("蚜")) return "aphid";
       if (low.includes("healthy") || low.includes("健康")) return "healthy";
-      const keys = ["healthy", "powdery", "blight", "rust"];
+      const keys = Object.keys(DISEASE_DB);
       return keys[name.length % keys.length];
     }
 
@@ -552,8 +822,7 @@
         badge.className = "badge " + info.badgeClass;
         badge.textContent = "風險：" + info.severity;
 
-        const barList = document.getElementById("barList");
-        barList.innerHTML = info.scores.map(s => `
+        document.getElementById("barList").innerHTML = info.scores.map(s => `
           <div>
             <div class="bar-head"><span>${s.label}</span><strong>${s.pct.toFixed(1)}%</strong></div>
             <div class="bar-track"><div class="bar-fill" style="width:${s.pct}%"></div></div>
@@ -575,6 +844,83 @@
         btn.disabled = false;
         btn.textContent = "開始 AI 辨識診斷";
       }, latency);
+    }
+
+    function setAtlasFilter(sev) {
+      atlasSeverity = sev;
+      document.querySelectorAll("#atlasFilters .btn-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.sev === sev);
+      });
+      renderAtlas();
+    }
+
+    function renderAtlas() {
+      const q = (document.getElementById("atlasSearch").value || "").trim().toLowerCase();
+      const items = Object.values(DISEASE_DB).filter(item => {
+        const matchSev = atlasSeverity === "all" || item.severity === atlasSeverity;
+        const hay = `${item.name} ${item.category} ${item.pathogen} ${item.summary} ${item.env}`.toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        return matchSev && matchQ;
+      });
+
+      document.getElementById("atlasCount").textContent = `顯示 ${items.length} / ${Object.keys(DISEASE_DB).length} 項`;
+      const grid = document.getElementById("atlasGrid");
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">找不到符合條件的病害條目。</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const [bg, leaf, spot, label] = item.palette;
+        const imgSrc = makeSampleSvg(bg, leaf, spot, label);
+        return `
+          <article class="disease-card">
+            <img src="${imgSrc}" alt="${item.name}" />
+            <div class="disease-body">
+              <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">
+                <strong style="font-size:0.96rem;">${item.name}</strong>
+                <span class="badge ${item.badgeClass}">${item.severity}</span>
+              </div>
+              <div class="meta-line">
+                <span>${item.category}</span>
+                <span>・</span>
+                <span>${item.pathogen}</span>
+              </div>
+              <p style="font-size:0.84rem; color:var(--muted);">${item.summary}</p>
+              <div class="disease-actions">
+                <button class="btn btn-chip" onclick="openDetail('${item.key}')">查看防治詳情</button>
+                <button class="btn btn-chip" onclick="loadSample('${item.key}')">載入示範</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openDetail(key) {
+      const item = DISEASE_DB[key];
+      if (!item) return;
+      const [bg, leaf, spot, label] = item.palette;
+      document.getElementById("modalTitle").textContent = item.name;
+      const badge = document.getElementById("modalBadge");
+      badge.className = "badge " + item.badgeClass;
+      badge.textContent = "風險：" + item.severity;
+      document.getElementById("modalSub").textContent = `${item.category}｜${item.summary}`;
+      document.getElementById("modalImg").src = makeSampleSvg(bg, leaf, spot, label);
+      document.getElementById("modalPathogen").textContent = item.pathogen;
+      document.getElementById("modalEnv").textContent = item.env;
+      document.getElementById("modalAdvice").innerHTML = item.advice.map(a => `<li>${a}</li>`).join("");
+      document.getElementById("modalLoadBtn").onclick = () => {
+        closeModal();
+        loadSample(key);
+      };
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function closeModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      document.getElementById("detailModal").classList.remove("open");
     }
 
     function getHistory() {
@@ -613,6 +959,7 @@
       `).join("");
     }
 
+    renderAtlas();
     renderHistory();
   </script>
 </body>
