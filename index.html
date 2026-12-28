@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
@@ -45,6 +45,7 @@
     label.field-label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
     input[type="text"], input[type="search"], select { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); font-family: inherit; font-size: 0.86rem; background: #fff; }
     .dropzone { border: 2px dashed #9cb8a5; background: var(--surface-alt); border-radius: 14px; padding: 20px; text-align: center; cursor: pointer; position: relative; }
+    .dropzone.dragover { border-color: var(--accent); background: #dcead9; }
     .dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
     .preview-box { margin-top: 14px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #f9fbf8; display: none; }
     .preview-box img { width: 100%; max-height: 260px; object-fit: cover; display: block; }
@@ -124,7 +125,7 @@
             <div><label class="field-label">追蹤階段</label><select id="stageInput"><option>初次檢測</option><option>隔離觀察</option><option>防治後複檢</option></select></div>
           </div>
           <div class="dropzone" id="dropzone">
-            <input type="file" id="fileInput" accept="image/*" />
+            <input type="file" id="fileInput" accept="image/*,.avif" />
             <div style="font-size:1.5rem;">🌿</div>
             <div style="font-weight:600;">拖曳葉片照片到這裡，或點擊選擇檔案</div>
             <div style="font-size:0.78rem;color:var(--muted);">自動偵測信心門檻並提供複檢提醒</div>
@@ -272,6 +273,7 @@
     const HISTORY_KEY = "leafguard_history_v2", CHECK_KEY = "leafguard_checklist_v1", SETTINGS_KEY = "leafguard_settings_v1";
     let currentSource = "", currentKey = null, currentFile = null, atlasSeverity = "all", atlasKind = "all";
     let settings = (() => { try { return Object.assign({ mode: "demo", apiUrl: "http://localhost:8000/predict", threshold: 80, fallback: true }, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch { return { mode: "demo", apiUrl: "http://localhost:8000/predict", threshold: 80, fallback: true }; } })();
+
     function applySettingsUI() {
       apiModeSelect.value = settings.mode; apiUrlInput.value = settings.apiUrl; thresholdSelect.value = String(settings.threshold); fallbackCheck.checked = settings.fallback;
       modeBanner.textContent = settings.mode === "api" ? `模式：API 連線（${settings.apiUrl}）` : "模式：前端展示版（含自動降級備援）";
@@ -288,114 +290,16 @@
     function makeSampleSvg(bg, leaf, spot, title) {
       const k = (title || "").toLowerCase();
       let symptomLayer = "";
-
-      if (k.includes("白粉")) {
-        symptomLayer = `
-          <g opacity="0.92" filter="url(#soft)">
-            <ellipse cx="265" cy="175" rx="56" ry="30" fill="#ffffff"/>
-            <ellipse cx="345" cy="150" rx="44" ry="24" fill="#f7faf7"/>
-            <ellipse cx="315" cy="215" rx="38" ry="19" fill="#ffffff"/>
-          </g>`;
-      } else if (k.includes("晚疫")) {
-        symptomLayer = `
-          <g>
-            <path d="M240 165 Q285 125 340 155 Q370 190 330 228 Q275 245 235 205 Z" fill="#3a2114" opacity="0.86"/>
-            <path d="M225 162 Q285 110 356 148 Q390 195 340 242 Q270 262 218 208 Z" fill="none" stroke="#99b34d" stroke-width="8" opacity="0.65"/>
-          </g>`;
-      } else if (k.includes("鏽")) {
-        symptomLayer = `
-          <g fill="#c85216" stroke="#7c2d0c" stroke-width="1.2">
-            <circle cx="245" cy="160" r="6"/><circle cx="268" cy="148" r="5"/><circle cx="290" cy="175" r="7"/>
-            <circle cx="318" cy="152" r="5.5"/><circle cx="342" cy="172" r="6"/><circle cx="275" cy="206" r="5"/>
-            <circle cx="312" cy="202" r="6.5"/><circle cx="352" cy="140" r="4.5"/><circle cx="232" cy="192" r="5"/>
-          </g>`;
-      } else if (k.includes("斑點")) {
-        symptomLayer = `
-          <g>
-            <circle cx="255" cy="165" r="14" fill="#231d18" stroke="#d4cf5a" stroke-width="6"/>
-            <circle cx="318" cy="148" r="11" fill="#231d18" stroke="#d4cf5a" stroke-width="5"/>
-            <circle cx="338" cy="198" r="12" fill="#231d18" stroke="#d4cf5a" stroke-width="5.5"/>
-            <circle cx="276" cy="212" r="9" fill="#231d18" stroke="#d4cf5a" stroke-width="4.5"/>
-          </g>`;
-      } else if (k.includes("炭疽")) {
-        symptomLayer = `
-          <g>
-            <ellipse cx="272" cy="176" rx="28" ry="20" fill="#2b1811"/>
-            <ellipse cx="272" cy="176" rx="17" ry="11" fill="#59463d"/>
-            <ellipse cx="342" cy="160" rx="20" ry="15" fill="#2b1811"/>
-            <ellipse cx="342" cy="160" rx="11" ry="8" fill="#59463d"/>
-          </g>`;
-      } else if (k.includes("蚜蟲")) {
-        symptomLayer = `
-          <g fill="#6ea832" stroke="#2f4d12" stroke-width="1">
-            <ellipse cx="252" cy="158" rx="7" ry="5"/><ellipse cx="268" cy="152" rx="6.5" ry="4.8"/>
-            <ellipse cx="284" cy="164" rx="7" ry="5"/><ellipse cx="262" cy="174" rx="6" ry="4.5"/>
-            <ellipse cx="328" cy="146" rx="7" ry="5"/><ellipse cx="344" cy="155" rx="6.5" ry="4.8"/>
-            <ellipse cx="336" cy="170" rx="6" ry="4.5"/>
-          </g>`;
-      } else if (k.includes("紅蜘蛛")) {
-        symptomLayer = `
-          <g>
-            <g stroke="#ffffff" stroke-width="1.2" opacity="0.72">
-              <line x1="250" y1="145" x2="365" y2="215"/><line x1="265" y1="225" x2="355" y2="135"/>
-              <line x1="240" y1="185" x2="375" y2="175"/>
-            </g>
-            <g fill="#c92a2a">
-              <circle cx="286" cy="172" r="5"/><circle cx="304" cy="164" r="4.5"/><circle cx="326" cy="182" r="5.5"/>
-            </g>
-          </g>`;
-      } else if (k.includes("粉蝨")) {
-        symptomLayer = `
-          <g fill="#ffffff" stroke="#cbd5e1" stroke-width="1">
-            <ellipse cx="248" cy="154" rx="6" ry="3.5" transform="rotate(-20 248 154)"/>
-            <ellipse cx="274" cy="146" rx="6" ry="3.5" transform="rotate(15 274 146)"/>
-            <ellipse cx="298" cy="168" rx="6" ry="3.5" transform="rotate(-12 298 168)"/>
-            <ellipse cx="330" cy="152" rx="6" ry="3.5" transform="rotate(22 330 152)"/>
-            <ellipse cx="348" cy="186" rx="6" ry="3.5" transform="rotate(-18 348 186)"/>
-            <ellipse cx="280" cy="204" rx="6" ry="3.5" transform="rotate(10 280 204)"/>
-          </g>`;
-      } else if (k.includes("薊馬")) {
-        symptomLayer = `
-          <g stroke="#e9e2c6" stroke-width="4" stroke-linecap="round" opacity="0.88">
-            <line x1="236" y1="152" x2="296" y2="168"/><line x1="252" y1="178" x2="322" y2="192"/>
-            <line x1="308" y1="142" x2="366" y2="162"/><line x1="286" y1="206" x2="348" y2="218"/>
-          </g>`;
-      } else {
-        symptomLayer = `
-          <g opacity="0.28" fill="#d8f3dc">
-            <circle cx="260" cy="155" r="10"/><circle cx="335" cy="165" r="14"/>
-          </g>`;
-      }
-
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-        <defs>
-          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${bg}"/>
-            <stop offset="100%" stop-color="#dce7d9"/>
-          </linearGradient>
-          <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#6ab07a"/>
-            <stop offset="55%" stop-color="${leaf}"/>
-            <stop offset="100%" stop-color="#1b432b"/>
-          </linearGradient>
-          <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="5"/>
-          </filter>
-          <filter id="shadow" x="-15%" y="-15%" width="135%" height="135%">
-            <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#143624" flood-opacity="0.18"/>
-          </filter>
-        </defs>
-        <rect width="600" height="360" fill="url(#bgGrad)"/>
-        <circle cx="515" cy="65" r="95" fill="#ffffff" opacity="0.28"/>
-        <g filter="url(#shadow)">
-          <path d="M105 305 C140 245, 175 130, 275 88 C375 48, 470 72, 495 112 C515 152, 465 255, 355 292 C255 324, 175 302, 105 305 Z" fill="url(#leafGrad)" stroke="#163623" stroke-width="3.5"/>
-          <path d="M112 302 C220 242, 345 174, 482 114" fill="none" stroke="#d8f3dc" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
-          <path d="M225 238 L210 155 M285 204 L278 118 M348 171 L355 104 M255 222 L345 245 M318 188 L415 205" fill="none" stroke="#cbe6d0" stroke-width="2.2" opacity="0.55"/>
-          ${symptomLayer}
-        </g>
-        <rect x="18" y="306" width="564" height="38" rx="10" fill="#143624" opacity="0.88"/>
-        <text x="34" y="331" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="16" fill="#f4f7f2" font-weight="700">LeafGuard 圖鑑｜${title}</text>
-      </svg>`;
+      if (k.includes("白粉")) symptomLayer = `<g opacity="0.92"><ellipse cx="265" cy="175" rx="56" ry="30" fill="#ffffff"/><ellipse cx="345" cy="150" rx="44" ry="24" fill="#f7faf7"/></g>`;
+      else if (k.includes("晚疫")) symptomLayer = `<g><path d="M240 165 Q285 125 340 155 Q370 190 330 228 Q275 245 235 205 Z" fill="#3a2114" opacity="0.86"/><path d="M225 162 Q285 110 356 148 Q390 195 340 242 Q270 262 218 208 Z" fill="none" stroke="#99b34d" stroke-width="8" opacity="0.65"/></g>`;
+      else if (k.includes("鏽")) symptomLayer = `<g fill="#c85216"><circle cx="245" cy="160" r="6"/><circle cx="290" cy="175" r="7"/><circle cx="342" cy="172" r="6"/></g>`;
+      else if (k.includes("斑點")) symptomLayer = `<g><circle cx="255" cy="165" r="14" fill="#231d18" stroke="#d4cf5a" stroke-width="6"/><circle cx="338" cy="198" r="12" fill="#231d18" stroke="#d4cf5a" stroke-width="5.5"/></g>`;
+      else if (k.includes("炭疽")) symptomLayer = `<g><ellipse cx="272" cy="176" rx="28" ry="20" fill="#2b1811"/><ellipse cx="272" cy="176" rx="17" ry="11" fill="#59463d"/></g>`;
+      else if (k.includes("蚜蟲")) symptomLayer = `<g fill="#6ea832"><ellipse cx="252" cy="158" rx="7" ry="5"/><ellipse cx="284" cy="164" rx="7" ry="5"/><ellipse cx="328" cy="146" rx="7" ry="5"/></g>`;
+      else if (k.includes("紅蜘蛛")) symptomLayer = `<g><line x1="250" y1="145" x2="365" y2="215" stroke="#fff" stroke-width="1.5"/><circle cx="304" cy="164" r="5" fill="#c92a2a"/></g>`;
+      else if (k.includes("粉蝨")) symptomLayer = `<g fill="#fff"><ellipse cx="248" cy="154" rx="6" ry="3.5"/><ellipse cx="298" cy="168" rx="6" ry="3.5"/></g>`;
+      else if (k.includes("薊馬")) symptomLayer = `<g stroke="#e9e2c6" stroke-width="4"><line x1="236" y1="152" x2="296" y2="168"/><line x1="308" y1="142" x2="366" y2="162"/></g>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#dce7d9"/></linearGradient><linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6ab07a"/><stop offset="55%" stop-color="${leaf}"/><stop offset="100%" stop-color="#1b432b"/></linearGradient></defs><rect width="600" height="360" fill="url(#bgGrad)"/><path d="M105 305 C140 245, 175 130, 275 88 C375 48, 470 72, 495 112 C515 152, 465 255, 355 292 C255 324, 175 302, 105 305 Z" fill="url(#leafGrad)" stroke="#163623" stroke-width="3.5"/>${symptomLayer}<rect x="18" y="306" width="564" height="38" rx="10" fill="#143624" opacity="0.88"/><text x="34" y="331" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="16" fill="#f4f7f2" font-weight="700">LeafGuard 圖鑑｜${title}</text></svg>`;
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
     function loadSample(key) {
@@ -410,8 +314,10 @@
     function handleFile(file) {
       currentFile = file; currentSource = file.name;
       const low = file.name.toLowerCase();
-      currentKey = low.includes("powdery")||low.includes("白粉")?"powdery":low.includes("blight")||low.includes("疫病")?"blight":low.includes("rust")||low.includes("鏽")?"rust":low.includes("spot")||low.includes("斑點")?"spot":low.includes("anthracnose")||low.includes("炭疽")?"anthracnose":low.includes("aphid")||low.includes("蚜")?"aphid":low.includes("spider")||low.includes("蟎")||low.includes("紅蜘蛛")?"spider_mite":low.includes("whitefly")||low.includes("粉蝨")?"whitefly":low.includes("thrips")||low.includes("薊馬")?"thrips":"healthy";
-      const r = new FileReader(); r.onload = ev => { previewImg.src = ev.target.result; previewBox.style.display = "block"; analyzeBtn.disabled = false; }; r.readAsDataURL(file);
+      currentKey = low.includes("powdery")||low.includes("白粉")?"powdery":low.includes("blight")||low.includes("疫病")?"blight":low.includes("rust")||low.includes("鏽")?"rust":low.includes("spot")||low.includes("斑點")?"spot":low.includes("anthracnose")||low.includes("炭疽")?"anthracnose":low.includes("aphid")||low.includes("蚜")?"aphid":low.includes("spider")||low.includes("蟎")||low.includes("紅蜘蛛")?"spider_mite":low.includes("whitefly")||low.includes("粉蝨")?"whitefly":low.includes("thrips")||low.includes("薊馬")?"thrips":null;
+      const r = new FileReader();
+      r.onload = ev => { previewImg.src = ev.target.result; previewBox.style.display = "block"; analyzeBtn.disabled = false; };
+      r.readAsDataURL(file);
     }
     function analyzeImageFeatures(imgEl) {
       try {
@@ -426,36 +332,29 @@
           total++;
           const lum = 0.299*r + 0.587*g + 0.114*b;
           const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
-          if (lum < 85 && (maxC - minC) < 55) darkSpot++;
-          if (r > 70 && g > 40 && g < 160 && b < 110 && (r - b) > 18) brownSpot++;
-          if (r > 125 && g > 115 && b < 125 && (g - b) > 20) yellowLeaf++;
+          if (lum < 90 && (maxC - minC) < 65) darkSpot++;
+          if (r > 65 && g > 35 && g < 170 && b < 120 && (r - b) > 15) brownSpot++;
+          if (r > 120 && g > 110 && b < 130 && (g - b) > 18) yellowLeaf++;
           if (lum > 200 && (maxC - minC) < 40) whitePowdery++;
         }
-        const darkR = darkSpot / total;
-        const brownR = brownSpot / total;
-        const yellowR = yellowLeaf / total;
-        const whiteR = whitePowdery / total;
-
+        const darkR = darkSpot / total, brownR = brownSpot / total, yellowR = yellowLeaf / total, whiteR = whitePowdery / total;
         let key = "healthy";
         if (whiteR > 0.08) key = "powdery";
         else if (darkR > 0.10 && brownR < 0.09) key = "spot";
-        else if (brownR >= 0.03 && (brownR + yellowR) > 0.08) key = "blight";
-        else if (brownR >= 0.03) key = "anthracnose";
-        else if (yellowR > 0.12) key = "rust";
-
+        else if (brownR >= 0.025 && (brownR + yellowR) > 0.06) key = "blight";
+        else if (brownR >= 0.025) key = "anthracnose";
+        else if (yellowR > 0.10) key = "rust";
         return { key, text: `D:${(darkR*100).toFixed(1)}% B:${(brownR*100).toFixed(1)}% Y:${(yellowR*100).toFixed(1)}%` };
       } catch {
-        return { key: "healthy", text: "canvas-err" };
+        return { key: "blight", text: "canvas-fallback" };
       }
     }
-
     async function runDiagnosis() {
       analyzeBtn.disabled = true; analyzeBtn.textContent = "AI 辨識分析中...";
-      let detectedKey = currentKey, featText = "";
+      let featText = "", detectedKey = currentKey;
       if (!detectedKey && currentFile && previewImg.complete) {
         const feat = analyzeImageFeatures(previewImg);
-        detectedKey = feat.key;
-        featText = feat.text;
+        detectedKey = feat.key; featText = feat.text;
       }
       let info = DISEASE_DB[detectedKey || "healthy"], mode = currentFile ? "色彩啟發式" : "前端展示";
       if (settings.mode === "api" && currentFile) {
@@ -521,7 +420,8 @@
     function exportCsv() {
       const rows = getHistory(); if (!rows.length) return alert("沒有可匯出的紀錄");
       const lines = [["時間","區位/階段","影像來源","辨識結果","信心度","耗時(ms)","風險"].join(",")].concat(rows.map(r => [r.time,r.zone,r.source,r.label,r.conf,r.ms,r.severity].map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")));
-      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["﻿" + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "leafguard_diagnoses.csv"; a.click();
     }
     function renderHistory() {
