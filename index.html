@@ -286,7 +286,116 @@
       if (tab === "analytics") renderAnalytics();
     }
     function makeSampleSvg(bg, leaf, spot, title) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360"><rect width="600" height="360" fill="${bg}"/><path d="M150 280 C180 90, 420 60, 460 110 C430 260, 260 310, 150 280 Z" fill="${leaf}" stroke="#1c4028" stroke-width="4"/>${spot ? `<circle cx="290" cy="185" r="22" fill="${spot}" opacity="0.82"/><circle cx="355" cy="155" r="16" fill="${spot}" opacity="0.78"/>` : ""}<text x="20" y="340" font-family="sans-serif" font-size="18" fill="#1a281e" font-weight="bold">範例：${title}</text></svg>`;
+      const k = (title || "").toLowerCase();
+      let symptomLayer = "";
+
+      if (k.includes("白粉")) {
+        symptomLayer = `
+          <g opacity="0.92" filter="url(#soft)">
+            <ellipse cx="265" cy="175" rx="56" ry="30" fill="#ffffff"/>
+            <ellipse cx="345" cy="150" rx="44" ry="24" fill="#f7faf7"/>
+            <ellipse cx="315" cy="215" rx="38" ry="19" fill="#ffffff"/>
+          </g>`;
+      } else if (k.includes("晚疫")) {
+        symptomLayer = `
+          <g>
+            <path d="M240 165 Q285 125 340 155 Q370 190 330 228 Q275 245 235 205 Z" fill="#3a2114" opacity="0.86"/>
+            <path d="M225 162 Q285 110 356 148 Q390 195 340 242 Q270 262 218 208 Z" fill="none" stroke="#99b34d" stroke-width="8" opacity="0.65"/>
+          </g>`;
+      } else if (k.includes("鏽")) {
+        symptomLayer = `
+          <g fill="#c85216" stroke="#7c2d0c" stroke-width="1.2">
+            <circle cx="245" cy="160" r="6"/><circle cx="268" cy="148" r="5"/><circle cx="290" cy="175" r="7"/>
+            <circle cx="318" cy="152" r="5.5"/><circle cx="342" cy="172" r="6"/><circle cx="275" cy="206" r="5"/>
+            <circle cx="312" cy="202" r="6.5"/><circle cx="352" cy="140" r="4.5"/><circle cx="232" cy="192" r="5"/>
+          </g>`;
+      } else if (k.includes("斑點")) {
+        symptomLayer = `
+          <g>
+            <circle cx="255" cy="165" r="14" fill="#231d18" stroke="#d4cf5a" stroke-width="6"/>
+            <circle cx="318" cy="148" r="11" fill="#231d18" stroke="#d4cf5a" stroke-width="5"/>
+            <circle cx="338" cy="198" r="12" fill="#231d18" stroke="#d4cf5a" stroke-width="5.5"/>
+            <circle cx="276" cy="212" r="9" fill="#231d18" stroke="#d4cf5a" stroke-width="4.5"/>
+          </g>`;
+      } else if (k.includes("炭疽")) {
+        symptomLayer = `
+          <g>
+            <ellipse cx="272" cy="176" rx="28" ry="20" fill="#2b1811"/>
+            <ellipse cx="272" cy="176" rx="17" ry="11" fill="#59463d"/>
+            <ellipse cx="342" cy="160" rx="20" ry="15" fill="#2b1811"/>
+            <ellipse cx="342" cy="160" rx="11" ry="8" fill="#59463d"/>
+          </g>`;
+      } else if (k.includes("蚜蟲")) {
+        symptomLayer = `
+          <g fill="#6ea832" stroke="#2f4d12" stroke-width="1">
+            <ellipse cx="252" cy="158" rx="7" ry="5"/><ellipse cx="268" cy="152" rx="6.5" ry="4.8"/>
+            <ellipse cx="284" cy="164" rx="7" ry="5"/><ellipse cx="262" cy="174" rx="6" ry="4.5"/>
+            <ellipse cx="328" cy="146" rx="7" ry="5"/><ellipse cx="344" cy="155" rx="6.5" ry="4.8"/>
+            <ellipse cx="336" cy="170" rx="6" ry="4.5"/>
+          </g>`;
+      } else if (k.includes("紅蜘蛛")) {
+        symptomLayer = `
+          <g>
+            <g stroke="#ffffff" stroke-width="1.2" opacity="0.72">
+              <line x1="250" y1="145" x2="365" y2="215"/><line x1="265" y1="225" x2="355" y2="135"/>
+              <line x1="240" y1="185" x2="375" y2="175"/>
+            </g>
+            <g fill="#c92a2a">
+              <circle cx="286" cy="172" r="5"/><circle cx="304" cy="164" r="4.5"/><circle cx="326" cy="182" r="5.5"/>
+            </g>
+          </g>`;
+      } else if (k.includes("粉蝨")) {
+        symptomLayer = `
+          <g fill="#ffffff" stroke="#cbd5e1" stroke-width="1">
+            <ellipse cx="248" cy="154" rx="6" ry="3.5" transform="rotate(-20 248 154)"/>
+            <ellipse cx="274" cy="146" rx="6" ry="3.5" transform="rotate(15 274 146)"/>
+            <ellipse cx="298" cy="168" rx="6" ry="3.5" transform="rotate(-12 298 168)"/>
+            <ellipse cx="330" cy="152" rx="6" ry="3.5" transform="rotate(22 330 152)"/>
+            <ellipse cx="348" cy="186" rx="6" ry="3.5" transform="rotate(-18 348 186)"/>
+            <ellipse cx="280" cy="204" rx="6" ry="3.5" transform="rotate(10 280 204)"/>
+          </g>`;
+      } else if (k.includes("薊馬")) {
+        symptomLayer = `
+          <g stroke="#e9e2c6" stroke-width="4" stroke-linecap="round" opacity="0.88">
+            <line x1="236" y1="152" x2="296" y2="168"/><line x1="252" y1="178" x2="322" y2="192"/>
+            <line x1="308" y1="142" x2="366" y2="162"/><line x1="286" y1="206" x2="348" y2="218"/>
+          </g>`;
+      } else {
+        symptomLayer = `
+          <g opacity="0.28" fill="#d8f3dc">
+            <circle cx="260" cy="155" r="10"/><circle cx="335" cy="165" r="14"/>
+          </g>`;
+      }
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg}"/>
+            <stop offset="100%" stop-color="#dce7d9"/>
+          </linearGradient>
+          <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6ab07a"/>
+            <stop offset="55%" stop-color="${leaf}"/>
+            <stop offset="100%" stop-color="#1b432b"/>
+          </linearGradient>
+          <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="5"/>
+          </filter>
+          <filter id="shadow" x="-15%" y="-15%" width="135%" height="135%">
+            <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#143624" flood-opacity="0.18"/>
+          </filter>
+        </defs>
+        <rect width="600" height="360" fill="url(#bgGrad)"/>
+        <circle cx="515" cy="65" r="95" fill="#ffffff" opacity="0.28"/>
+        <g filter="url(#shadow)">
+          <path d="M105 305 C140 245, 175 130, 275 88 C375 48, 470 72, 495 112 C515 152, 465 255, 355 292 C255 324, 175 302, 105 305 Z" fill="url(#leafGrad)" stroke="#163623" stroke-width="3.5"/>
+          <path d="M112 302 C220 242, 345 174, 482 114" fill="none" stroke="#d8f3dc" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
+          <path d="M225 238 L210 155 M285 204 L278 118 M348 171 L355 104 M255 222 L345 245 M318 188 L415 205" fill="none" stroke="#cbe6d0" stroke-width="2.2" opacity="0.55"/>
+          ${symptomLayer}
+        </g>
+        <rect x="18" y="306" width="564" height="38" rx="10" fill="#143624" opacity="0.88"/>
+        <text x="34" y="331" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="16" fill="#f4f7f2" font-weight="700">LeafGuard 圖鑑｜${title}</text>
+      </svg>`;
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
     function loadSample(key) {
