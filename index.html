@@ -413,9 +413,46 @@
       currentKey = low.includes("powdery")||low.includes("白粉")?"powdery":low.includes("blight")||low.includes("疫病")?"blight":low.includes("rust")||low.includes("鏽")?"rust":low.includes("spot")||low.includes("斑點")?"spot":low.includes("anthracnose")||low.includes("炭疽")?"anthracnose":low.includes("aphid")||low.includes("蚜")?"aphid":low.includes("spider")||low.includes("蟎")||low.includes("紅蜘蛛")?"spider_mite":low.includes("whitefly")||low.includes("粉蝨")?"whitefly":low.includes("thrips")||low.includes("薊馬")?"thrips":"healthy";
       const r = new FileReader(); r.onload = ev => { previewImg.src = ev.target.result; previewBox.style.display = "block"; analyzeBtn.disabled = false; }; r.readAsDataURL(file);
     }
+    function analyzeImageFeatures(imgEl) {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 160; c.height = 100;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(imgEl, 0, 0, c.width, c.height);
+        const d = ctx.getImageData(0, 0, c.width, c.height).data;
+        let total = 0, darkBrown = 0, veryDark = 0, yellowHalo = 0, whitePowdery = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i+1], b = d[i+2];
+          total++;
+          const lum = 0.299*r + 0.587*g + 0.114*b;
+          if (lum < 62 && (r - b) < 35) veryDark++;
+          else if (r > 70 && g < 110 && b < 75 && r >= g) darkBrown++;
+          if (r > 155 && g > 145 && b < 110) yellowHalo++;
+          if (lum > 215 && Math.max(r,g,b) - Math.min(r,g,b) < 28) whitePowdery++;
+        }
+        const darkRatio = veryDark / total;
+        const brownRatio = darkBrown / total;
+        const haloRatio = yellowHalo / total;
+        const whiteRatio = whitePowdery / total;
+
+        if (whiteRatio > 0.14) return "powdery";
+        if (darkRatio > 0.14) return "spot";
+        if (brownRatio > 0.14 && haloRatio > 0.05) return "blight";
+        if (brownRatio > 0.10) return "anthracnose";
+        if (haloRatio > 0.16) return "rust";
+        return "healthy";
+      } catch {
+        return "healthy";
+      }
+    }
+
     async function runDiagnosis() {
       analyzeBtn.disabled = true; analyzeBtn.textContent = "AI 辨識分析中...";
-      let info = DISEASE_DB[currentKey || "healthy"], mode = "前端展示";
+      let detectedKey = currentKey;
+      if (!detectedKey && currentFile && previewImg.complete) {
+        detectedKey = analyzeImageFeatures(previewImg);
+      }
+      let info = DISEASE_DB[detectedKey || "healthy"], mode = currentFile ? "色彩啟發式" : "前端展示";
       if (settings.mode === "api" && currentFile) {
         try {
           const fd = new FormData(); fd.append("file", currentFile);
