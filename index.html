@@ -426,32 +426,36 @@
           total++;
           const lum = 0.299*r + 0.587*g + 0.114*b;
           const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
-          if (lum < 78 && (maxC - minC) < 48) darkSpot++;
-          if (r > 75 && g > 45 && g < 145 && b < 95 && (r - b) > 25) brownSpot++;
-          if (r > 135 && g > 125 && b < 115 && (g - b) > 25) yellowLeaf++;
-          if (lum > 205 && (maxC - minC) < 35) whitePowdery++;
+          if (lum < 85 && (maxC - minC) < 55) darkSpot++;
+          if (r > 70 && g > 40 && g < 160 && b < 110 && (r - b) > 18) brownSpot++;
+          if (r > 125 && g > 115 && b < 125 && (g - b) > 20) yellowLeaf++;
+          if (lum > 200 && (maxC - minC) < 40) whitePowdery++;
         }
         const darkR = darkSpot / total;
         const brownR = brownSpot / total;
         const yellowR = yellowLeaf / total;
         const whiteR = whitePowdery / total;
 
-        if (whiteR > 0.10) return "powdery";
-        if (darkR > 0.12 && brownR < 0.08) return "spot";
-        if (brownR >= 0.045 && (brownR + yellowR) > 0.12) return "blight";
-        if (brownR >= 0.04) return "anthracnose";
-        if (yellowR > 0.14) return "rust";
-        return "healthy";
+        let key = "healthy";
+        if (whiteR > 0.08) key = "powdery";
+        else if (darkR > 0.10 && brownR < 0.09) key = "spot";
+        else if (brownR >= 0.03 && (brownR + yellowR) > 0.08) key = "blight";
+        else if (brownR >= 0.03) key = "anthracnose";
+        else if (yellowR > 0.12) key = "rust";
+
+        return { key, text: `D:${(darkR*100).toFixed(1)}% B:${(brownR*100).toFixed(1)}% Y:${(yellowR*100).toFixed(1)}%` };
       } catch {
-        return "healthy";
+        return { key: "healthy", text: "canvas-err" };
       }
     }
 
     async function runDiagnosis() {
       analyzeBtn.disabled = true; analyzeBtn.textContent = "AI 辨識分析中...";
-      let detectedKey = currentKey;
+      let detectedKey = currentKey, featText = "";
       if (!detectedKey && currentFile && previewImg.complete) {
-        detectedKey = analyzeImageFeatures(previewImg);
+        const feat = analyzeImageFeatures(previewImg);
+        detectedKey = feat.key;
+        featText = feat.text;
       }
       let info = DISEASE_DB[detectedKey || "healthy"], mode = currentFile ? "色彩啟發式" : "前端展示";
       if (settings.mode === "api" && currentFile) {
@@ -464,7 +468,7 @@
       }
       const latency = Math.round(180 + Math.random() * 160), zone = (zoneInput.value || "未標記").trim(), stage = stageInput.value, topPct = info.scores[0].pct;
       resultEmpty.style.display = "none"; resultContent.style.display = "block";
-      resultMeta.textContent = `區位：${zone}｜階段：${stage}｜檔案：${currentSource}`;
+      resultMeta.textContent = `區位：${zone}｜階段：${stage}｜檔案：${currentSource}` + (featText ? `｜${featText}` : "");
       kpiLabel.textContent = info.name.split(" ")[0]; kpiConf.textContent = topPct.toFixed(1) + "%"; kpiTime.textContent = latency + " ms"; kpiSource.textContent = mode;
       severityBadge.className = "badge " + info.badgeClass; severityBadge.textContent = "風險：" + info.severity;
       qualityAlert.style.display = topPct < settings.threshold ? "block" : "none";
